@@ -16,6 +16,7 @@ SCHEMA_VERSION = "1.0.0"
 
 class SourceType(str, enum.Enum):
     """Where the traffic was captured."""
+    BURP = "burp"
     PROXY = "proxy"
     CRAWL = "crawl"
     MANUAL = "manual"
@@ -83,9 +84,11 @@ class NormalizedResponse(HttpMessage):
 
 
 class NormalizedRequest(HttpMessage):
+    id: str
     host: str
     method: str
     path: str
+    raw_url: str
     path_template: str = ""
     query_params: Dict[str, str] = Field(default_factory=dict)
     path_params: Dict[str, str] = Field(default_factory=dict)
