@@ -1,0 +1,20 @@
+program:
+  name: Example Bug Bounty
+
+scope:
+  allow:
+    - "*.example.com"
+    - "example.com"
+  deny:
+    - "admin.example.com"
+
+limits:
+  rps: 10
+  concurrency: 5
+
+actions:
+  allowed:
+    - read
+    - write
+  denied:
+    - destructive
