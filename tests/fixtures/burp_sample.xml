@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<items burpVersion="2024.1" exportTime="Thu Jan 01 00:00:00 UTC 2024">
+  <item>
+    <url>https://a.example.com/path?x=1</url>
+    <host ip="93.184.216.34">a.example.com</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method>GET</method>
+    <path>/path?x=1</path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[GET /path?x=1 HTTP/1.1
+Host: a.example.com
+User-Agent: BurpSuite
+Accept: */*
+
+searchquery=hello]]></request>
+    <status>200</status>
+    <responselength>1234</responselength>
+    <mimetype>JSON</mimetype>
+    <response base64="false"><![CDATA[HTTP/1.1 200 OK
+Content-Type: application/json
+X-Custom: test
+
+{"result": "ok", "data": [1,2,3]}]]></response>
+  </item>
+  <item>
+    <url>https://google.com/</url>
+    <host ip="142.250.80.46">google.com</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method>GET</method>
+    <path>/</path>
+    <extension>null</extension>
+    <request base64="false"><![CDATA[GET / HTTP/1.1
+Host: google.com
+User-Agent: BurpSuite
+
+]]></request>
+    <status>301</status>
+    <responselength>220</responselength>
+    <mimetype>HTML</mimetype>
+    <response base64="false"><![CDATA[HTTP/1.1 301 Moved
+Location: https://www.google.com/
+
+<html>moved</html>]]></response>
+  </item>
+</items>
