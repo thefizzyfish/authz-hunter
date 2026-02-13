@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from bpipeline.claude.emit import render_analyze_prompt, render_plan_prompt
+from bpipeline.diff import diff_runs
 from bpipeline.run import run_burp_pipeline
 
 
@@ -37,6 +38,11 @@ def _cmd_run_burp(args: argparse.Namespace) -> None:
     print(f"Output:     {summary['files']['scored_candidates']}")
 
 
+def _cmd_diff_runs(args: argparse.Namespace) -> None:
+    stats = diff_runs(args.a, args.b, args.out, top_n=args.top_n)
+    print(f"Diff written to {args.out} — {stats['suspects']} authz suspect(s)")
+
+
 def _add_common_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--program", required=True, help="Path to program.yaml")
     parser.add_argument("--candidates", required=True, help="Path to scored_candidates.json")
@@ -64,6 +70,13 @@ def main() -> None:
     run_burp.add_argument("--run-id", default=None, help="Optional run ID")
     run_burp.add_argument("--top-n", type=int, default=20, help="Top N candidates to keep")
     run_burp.set_defaults(func=_cmd_run_burp)
+
+    diff_cmd = sub.add_parser("diff-runs", help="Diff two run directories")
+    diff_cmd.add_argument("--a", required=True, help="Run directory A")
+    diff_cmd.add_argument("--b", required=True, help="Run directory B")
+    diff_cmd.add_argument("--out", required=True, help="Output markdown path")
+    diff_cmd.add_argument("--top-n", type=int, default=30, help="Top N deltas to show")
+    diff_cmd.set_defaults(func=_cmd_diff_runs)
 
     args = parser.parse_args()
     args.func(args)
