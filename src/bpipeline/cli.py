@@ -6,6 +6,7 @@ import argparse
 from pathlib import Path
 
 from bpipeline.claude.emit import render_analyze_prompt, render_plan_prompt
+from bpipeline.run import run_burp_pipeline
 
 
 def _cmd_claude_analyze(args: argparse.Namespace) -> None:
@@ -24,6 +25,16 @@ def _cmd_claude_plan(args: argparse.Namespace) -> None:
     )
     Path(args.out).write_text(md, encoding="utf-8")
     print(f"Wrote plan prompt to {args.out}")
+
+
+def _cmd_run_burp(args: argparse.Namespace) -> None:
+    summary = run_burp_pipeline(
+        args.program, args.burp, args.out_dir,
+        run_id=args.run_id, top_n=args.top_n,
+    )
+    print(f"Run ID:     {summary['run_id']}")
+    print(f"Candidates: {summary['candidates']}")
+    print(f"Output:     {summary['files']['scored_candidates']}")
 
 
 def _add_common_args(parser: argparse.ArgumentParser) -> None:
@@ -45,6 +56,14 @@ def main() -> None:
     plan = sub.add_parser("claude-plan", help="Generate test plan prompt for Claude")
     _add_common_args(plan)
     plan.set_defaults(func=_cmd_claude_plan)
+
+    run_burp = sub.add_parser("run-burp", help="Run full Burp pipeline end-to-end")
+    run_burp.add_argument("--program", required=True, help="Path to program.yaml")
+    run_burp.add_argument("--burp", required=True, help="Path to Burp XML export")
+    run_burp.add_argument("--out-dir", required=True, help="Output directory for artifacts")
+    run_burp.add_argument("--run-id", default=None, help="Optional run ID")
+    run_burp.add_argument("--top-n", type=int, default=20, help="Top N candidates to keep")
+    run_burp.set_defaults(func=_cmd_run_burp)
 
     args = parser.parse_args()
     args.func(args)
