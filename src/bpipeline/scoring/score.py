@@ -34,6 +34,16 @@ def _severity_from_score(score: float) -> SeverityHint:
     return SeverityHint.INFO
 
 
+def _load_feature_sets(features_path: str) -> list[FeatureSet]:
+    """Load FeatureSets from JSON — supports dict-keyed or list format."""
+    raw = read_json(features_path)
+    if isinstance(raw, dict):
+        return [FeatureSet.model_validate(v) for v in raw.values()]
+    if isinstance(raw, list):
+        return [FeatureSet.model_validate(item) for item in raw]
+    raise ValueError(f"Unexpected features format: {type(raw).__name__}")
+
+
 def score_endpoints(
     features_path: str,
     out_scored_candidates_path: str,
@@ -41,36 +51,34 @@ def score_endpoints(
     top_n: int = 50,
 ) -> dict:
     """Score each endpoint from features and write CandidateRanking JSON."""
-    raw = read_json(features_path)
+    feature_sets = _load_feature_sets(features_path)
 
     candidates: list[ScoredCandidate] = []
-    for key_str, fs_data in raw.items():
-        fs = FeatureSet.model_validate(fs_data)
-        components: list[ScoreComponent] = []
+    for fs in feature_sets:
+        breakdown: list[ScoreComponent] = []
         total = 0.0
 
-        for signal, weight in _RUBRIC:
-            raw_val = fs.features.get(signal, 0.0)
-            weighted = raw_val * weight
-            if raw_val > 0:
-                components.append(ScoreComponent(
-                    name=signal,
-                    weight=float(weight),
-                    raw_score=raw_val,
-                    weighted_score=weighted,
+        for signal_name, weight in _RUBRIC:
+            val = 1.0 if getattr(fs, signal_name, False) else 0.0
+            points = int(val * weight)
+            if val > 0:
+                breakdown.append(ScoreComponent(
+                    signal=signal_name,
+                    points=points,
                 ))
-            total += weighted
+            total += val * weight
 
         total = min(total, 100.0)
 
         candidates.append(ScoredCandidate(
-            endpoint_key=key_str,
-            total_score=total,
+            endpoint=fs.endpoint,
+            score=int(total),
             severity_hint=_severity_from_score(total),
-            components=components,
+            score_breakdown=breakdown,
+            features=fs,
         ))
 
-    candidates.sort(key=lambda c: c.total_score, reverse=True)
+    candidates.sort(key=lambda c: c.score, reverse=True)
     candidates = candidates[:top_n]
 
     ranking = CandidateRanking(candidates=candidates)

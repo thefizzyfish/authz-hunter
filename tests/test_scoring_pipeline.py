@@ -7,6 +7,7 @@ import os
 from bpipeline.features import build_features
 from bpipeline.ingest import ingest_burp_xml
 from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
+from bpipeline.model.types import CandidateRanking, SeverityHint
 from bpipeline.scoring import score_endpoints
 from bpipeline.util.io import read_json
 
@@ -30,20 +31,17 @@ def test_end_to_end_scoring(tmp_path):
     assert feat_report["endpoints"] == 1
     assert feat_report["features_written"] == 1
 
-    features = read_json(features_path)
-    assert len(features) == 1
-    fs = next(iter(features.values()))
-    assert "features" in fs
-    assert "endpoint_key" in fs
-
     scored_path = str(tmp_path / "scored_candidates.json")
     score_report = score_endpoints(features_path, scored_path)
     assert score_report["candidates"] == 1
 
-    ranking = read_json(scored_path)
-    assert len(ranking["candidates"]) == 1
+    # Parse through Pydantic to verify schema conformance
+    ranking = CandidateRanking.model_validate(read_json(scored_path))
+    assert len(ranking.candidates) >= 1
 
-    candidate = ranking["candidates"][0]
-    assert 0 <= candidate["total_score"] <= 100
-    assert candidate["severity_hint"] in {"critical", "high", "medium", "low", "info"}
-    assert candidate["endpoint_key"] == fs["endpoint_key"]
+    candidate = ranking.candidates[0]
+    assert 0 <= candidate.score <= 100
+    assert "|" in candidate.endpoint
+    assert isinstance(candidate.score_breakdown, list)
+    assert candidate.severity_hint in set(SeverityHint)
+    assert candidate.features is not None

@@ -62,17 +62,16 @@ def _extract_features_for_endpoint(
                     if len(qv) >= 3 and qv in resp_body_val:
                         reflection_candidate = True
 
-    features: dict[str, float] = {
-        "state_changing": 1.0 if state_changing else 0.0,
-        "has_auth_header": 1.0 if has_auth_header else 0.0,
-        "likely_requires_auth": 1.0 if likely_requires_auth else 0.0,
-        "sets_cookies": 1.0 if sets_cookies else 0.0,
-        "object_reference_present": 1.0 if object_reference_present else 0.0,
-        "reflection_candidate": 1.0 if reflection_candidate else 0.0,
-        "multiple_roles_seen": 1.0 if multiple_roles_seen else 0.0,
-    }
-
-    return FeatureSet(endpoint_key=key_str, features=features)
+    return FeatureSet(
+        endpoint=key_str,
+        state_changing=state_changing,
+        has_auth_header=has_auth_header,
+        likely_requires_auth=likely_requires_auth,
+        sets_cookies=sets_cookies,
+        object_reference_present=object_reference_present,
+        reflection_candidate=reflection_candidate,
+        multiple_roles_seen=multiple_roles_seen,
+    )
 
 
 def build_features(

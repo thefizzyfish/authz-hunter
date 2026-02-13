@@ -47,10 +47,10 @@ def _render_context(
     lines.append(f"**Top {len(candidates)} candidates:**")
     for i, c in enumerate(candidates, 1):
         breakdown = ", ".join(
-            f"{comp.name}={comp.weighted_score:.0f}" for comp in c.components
+            f"{comp.signal}={comp.points}" for comp in c.score_breakdown
         )
         lines.append(
-            f"{i}. `{c.endpoint_key}` — score={c.total_score:.0f}, "
+            f"{i}. `{c.endpoint}` — score={c.score}, "
             f"severity={c.severity_hint.value} [{breakdown}]"
         )
 

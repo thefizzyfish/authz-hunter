@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import enum
 from datetime import datetime
-from typing import Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SCHEMA_VERSION = "1.0.0"
 
@@ -132,27 +132,79 @@ class Endpoint(BaseModel):
 
 
 class FeatureSet(BaseModel):
-    """Extracted features for a single endpoint (extensible dict-of-floats)."""
+    """Extracted features for a single endpoint."""
     model_config = ConfigDict()
 
-    endpoint_key: str = ""
-    features: Dict[str, float] = Field(default_factory=dict)
+    endpoint: str = ""
+    state_changing: bool = False
+    has_auth_header: bool = False
+    likely_requires_auth: bool = False
+    sets_cookies: bool = False
+    object_reference_present: bool = False
+    object_reference_fields: List[str] = Field(default_factory=list)
+    reflection_candidate: bool = False
+    reflected_params: List[str] = Field(default_factory=list)
+    multiple_roles_seen: bool = False
+    distinct_statuses: List[int] = Field(default_factory=list)
+    notes: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _compat(cls, values: Any) -> Any:
+        if isinstance(values, dict):
+            if "endpoint_key" in values and "endpoint" not in values:
+                values["endpoint"] = values.pop("endpoint_key")
+            # Unpack old features dict into top-level bool fields
+            feat = values.pop("features", None)
+            if isinstance(feat, dict):
+                for k, v in feat.items():
+                    if k not in values:
+                        values[k] = bool(v) if isinstance(v, (int, float)) else v
+        return values
 
 
 class ScoreComponent(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    name: str
-    weight: float = 1.0
-    raw_score: float = 0.0
-    weighted_score: float = 0.0
+    signal: str
+    points: int
+    detail: Optional[str] = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _compat(cls, values: Any) -> Any:
+        if isinstance(values, dict):
+            # Map old field names to new
+            if "name" in values and "signal" not in values:
+                values["signal"] = values.pop("name")
+            if "weighted_score" in values and "points" not in values:
+                values["points"] = int(values.pop("weighted_score"))
+            # Drop old-only keys
+            values.pop("weight", None)
+            values.pop("raw_score", None)
+        return values
 
 
 class ScoredCandidate(BaseModel):
-    endpoint_key: str
-    total_score: float = 0.0
+    endpoint: str
+    score: int = 0
+    score_breakdown: List[ScoreComponent] = Field(default_factory=list)
     severity_hint: SeverityHint = SeverityHint.INFO
-    components: List[ScoreComponent] = Field(default_factory=list)
+    hypothesis: Optional[str] = None
+    features: Optional[FeatureSet] = None
+    evidence_request_ids: List[str] = Field(default_factory=list)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _compat(cls, values: Any) -> Any:
+        if isinstance(values, dict):
+            if "endpoint_key" in values and "endpoint" not in values:
+                values["endpoint"] = values.pop("endpoint_key")
+            if "total_score" in values and "score" not in values:
+                values["score"] = int(values.pop("total_score"))
+            if "components" in values and "score_breakdown" not in values:
+                values["score_breakdown"] = values.pop("components")
+        return values
 
 
 # ── Containers ───────────────────────────────────────────────────────────────
