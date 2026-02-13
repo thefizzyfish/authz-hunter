@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from collections import OrderedDict
 
 from bpipeline.model.types import (
@@ -19,12 +18,49 @@ _OBJECT_REF_PARAMS = {
     "id", "userid", "accountid", "orgid", "memberid", "customerid", "profileid",
 }
 
+_STATIC_EXTENSIONS = {
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico",
+    ".css", ".js", ".woff", ".woff2", ".ttf", ".eot", ".map",
+}
+
+
+def _is_static_asset(host: str, path: str, requests: list[NormalizedRequest]) -> bool:
+    if host.startswith("cdn."):
+        return True
+    lp = path.lower()
+    for ext in _STATIC_EXTENSIONS:
+        if lp.endswith(ext):
+            return True
+    for req in requests:
+        resp = req.response
+        if resp is not None:
+            ct = resp.headers.get("content-type", "").lower()
+            if ct.startswith("image/") or ct == "text/css" or "javascript" in ct:
+                return True
+    return False
+
+
+def _is_platform_plumbing(path: str) -> bool:
+    lp = path.lower()
+    if lp == "/angular.do" or lp.endswith("/angular.do"):
+        return True
+    if lp.startswith("/api/now/"):
+        return True
+    if "/sp/" in lp:
+        return True
+    return False
+
 
 def _extract_features_for_endpoint(
     key_str: str,
     requests: list[NormalizedRequest],
 ) -> FeatureSet:
     """Compute feature signals for a single endpoint from its requests."""
+    # Parse host/path from the key string
+    parts = key_str.split("|", 2)
+    host = parts[0] if len(parts) > 0 else ""
+    path = parts[2] if len(parts) > 2 else ""
+
     state_changing = False
     has_auth_header = False
     likely_requires_auth = False
@@ -32,6 +68,13 @@ def _extract_features_for_endpoint(
     object_reference_present = False
     reflection_candidate = False
     multiple_roles_seen = False
+    notes: list[str] = []
+
+    # Noise detection
+    if _is_static_asset(host, path, requests):
+        notes.append("static_asset")
+    if _is_platform_plumbing(path):
+        notes.append("platform_plumbing")
 
     for req in requests:
         if req.method.upper() in _STATE_CHANGING_METHODS:
@@ -71,6 +114,7 @@ def _extract_features_for_endpoint(
         object_reference_present=object_reference_present,
         reflection_candidate=reflection_candidate,
         multiple_roles_seen=multiple_roles_seen,
+        notes=notes,
     )
 
 

@@ -21,6 +21,10 @@ _RUBRIC: list[tuple[str, int]] = [
     ("sets_cookies", 5),
 ]
 
+# Penalties applied after rubric scoring
+_PENALTY_STATIC_ASSET = 30
+_PENALTY_PLATFORM_PLUMBING = 15
+
 
 def _severity_from_score(score: float) -> SeverityHint:
     if score >= 90:
@@ -68,7 +72,26 @@ def score_endpoints(
                 ))
             total += val * weight
 
-        total = min(total, 100.0)
+        # Apply penalties for noise endpoints
+        notes = fs.notes or []
+        if "static_asset" in notes:
+            penalty = min(_PENALTY_STATIC_ASSET, total)
+            total -= penalty
+            if penalty > 0:
+                breakdown.append(ScoreComponent(
+                    signal="static_asset_penalty",
+                    points=-int(penalty),
+                ))
+        if "platform_plumbing" in notes:
+            penalty = min(_PENALTY_PLATFORM_PLUMBING, total)
+            total -= penalty
+            if penalty > 0:
+                breakdown.append(ScoreComponent(
+                    signal="platform_plumbing_penalty",
+                    points=-int(penalty),
+                ))
+
+        total = max(0.0, min(total, 100.0))
 
         candidates.append(ScoredCandidate(
             endpoint=fs.endpoint,

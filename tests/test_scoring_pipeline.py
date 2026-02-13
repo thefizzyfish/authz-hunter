@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 
 from bpipeline.features import build_features
+from bpipeline.features.extract import _is_static_asset, _is_platform_plumbing
 from bpipeline.ingest import ingest_burp_xml
 from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
 from bpipeline.model.types import CandidateRanking, SeverityHint
@@ -45,3 +46,48 @@ def test_end_to_end_scoring(tmp_path):
     assert isinstance(candidate.score_breakdown, list)
     assert candidate.severity_hint in set(SeverityHint)
     assert candidate.features is not None
+
+
+def test_static_asset_detection():
+    assert _is_static_asset("cdn.example.com", "/img/logo.png", []) is True
+    assert _is_static_asset("www.example.com", "/style.css", []) is True
+    assert _is_static_asset("www.example.com", "/resources/app.js.map", []) is True
+    assert _is_static_asset("www.example.com", "/api/users", []) is False
+
+
+def test_platform_plumbing_detection():
+    assert _is_platform_plumbing("/angular.do") is True
+    assert _is_platform_plumbing("/api/now/sp/page") is True
+    assert _is_platform_plumbing("/api/now/v1/batch") is True
+    assert _is_platform_plumbing("/portal/sp/widget") is True
+    assert _is_platform_plumbing("/api/accounts/login") is False
+
+
+def test_noise_penalty_lowers_score(tmp_path):
+    """Static assets with object refs should score lower than equivalent API endpoints."""
+    from bpipeline.model.types import FeatureSet
+    from bpipeline.util.io import write_json
+
+    features = {
+        "api_endpoint": FeatureSet(
+            endpoint="www.example.com|GET|/api/users/{id}",
+            object_reference_present=True,
+        ).model_dump(),
+        "cdn_asset": FeatureSet(
+            endpoint="cdn.example.com|GET|/public/{id}/image.webp",
+            object_reference_present=True,
+            notes=["static_asset"],
+        ).model_dump(),
+    }
+    features_path = str(tmp_path / "features.json")
+    write_json(features_path, features)
+
+    scored_path = str(tmp_path / "scored.json")
+    score_endpoints(features_path, scored_path)
+
+    ranking = CandidateRanking.model_validate(read_json(scored_path))
+    assert len(ranking.candidates) == 2
+
+    # API endpoint should rank above CDN asset
+    assert ranking.candidates[0].endpoint == "www.example.com|GET|/api/users/{id}"
+    assert ranking.candidates[0].score > ranking.candidates[1].score
