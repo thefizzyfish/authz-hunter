@@ -8,3 +8,8 @@ build/
 .env
 .DS_Store
 .pytest_cache/
+
+# Run output and Burp exports (may contain target data)
+runs/
+*.xml
+!tests/fixtures/*.xml
