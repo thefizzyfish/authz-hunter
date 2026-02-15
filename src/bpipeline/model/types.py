@@ -1,4 +1,4 @@
-"""Canonical data models for the bounty pipeline."""
+"""Canonical data models for authz-hunter."""
 
 from __future__ import annotations
 

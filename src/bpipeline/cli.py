@@ -1,4 +1,4 @@
-"""Minimal CLI for bounty-pipeline."""
+"""Minimal CLI for authz-hunter."""
 
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="bpipeline", description="Bounty pipeline CLI")
+    parser = argparse.ArgumentParser(prog="authz-hunter", description="AuthZ vulnerability hunter — endpoint scoring and analysis CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     analyze = sub.add_parser("claude-analyze", help="Generate analysis prompt for Claude")
