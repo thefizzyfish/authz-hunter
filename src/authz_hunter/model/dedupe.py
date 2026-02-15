@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import OrderedDict
 from pathlib import Path
 
-from bpipeline.model.types import (
+from authz_hunter.model.types import (
     Endpoint,
     EndpointInventory,
     EndpointKey,
@@ -13,7 +13,7 @@ from bpipeline.model.types import (
     NormalizedRequest,
     endpoint_key_str,
 )
-from bpipeline.util.io import read_jsonl
+from authz_hunter.util.io import read_jsonl
 
 
 def build_endpoint_inventory(

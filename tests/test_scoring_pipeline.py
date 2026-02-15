@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import os
 
-from bpipeline.features import build_features
-from bpipeline.features.extract import _is_static_asset, _is_platform_plumbing
-from bpipeline.ingest import ingest_burp_xml
-from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
-from bpipeline.model.types import CandidateRanking, SeverityHint
-from bpipeline.scoring import score_endpoints
-from bpipeline.util.io import read_json
+from authz_hunter.features import build_features
+from authz_hunter.features.extract import _is_static_asset, _is_platform_plumbing
+from authz_hunter.ingest import ingest_burp_xml
+from authz_hunter.model import build_endpoint_inventory, normalize_burp_staging_jsonl
+from authz_hunter.model.types import CandidateRanking, SeverityHint
+from authz_hunter.scoring import score_endpoints
+from authz_hunter.util.io import read_json
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 ALLOW = ["*.example.com"]
@@ -65,8 +65,8 @@ def test_platform_plumbing_detection():
 
 def test_noise_penalty_lowers_score(tmp_path):
     """Static assets with object refs should score lower than equivalent API endpoints."""
-    from bpipeline.model.types import FeatureSet
-    from bpipeline.util.io import write_json
+    from authz_hunter.model.types import FeatureSet
+    from authz_hunter.util.io import write_json
 
     features = {
         "api_endpoint": FeatureSet(

@@ -6,8 +6,8 @@ import base64
 import xml.etree.ElementTree as ET
 from urllib.parse import urlparse
 
-from bpipeline.policy.scope import is_url_in_scope
-from bpipeline.util.io import append_jsonl
+from authz_hunter.policy.scope import is_url_in_scope
+from authz_hunter.util.io import append_jsonl
 
 _BODY_SAMPLE_LIMIT = 4096
 

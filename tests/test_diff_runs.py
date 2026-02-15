@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import os
 
-from bpipeline.diff import diff_runs
-from bpipeline.features import build_features
-from bpipeline.ingest import ingest_burp_xml
-from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
-from bpipeline.scoring import score_endpoints
-from bpipeline.util.io import read_jsonl, write_jsonl
+from authz_hunter.diff import diff_runs
+from authz_hunter.features import build_features
+from authz_hunter.ingest import ingest_burp_xml
+from authz_hunter.model import build_endpoint_inventory, normalize_burp_staging_jsonl
+from authz_hunter.scoring import score_endpoints
+from authz_hunter.util.io import read_jsonl, write_jsonl
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 ALLOW = ["*.example.com"]

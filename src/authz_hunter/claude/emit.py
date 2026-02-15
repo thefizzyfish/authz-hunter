@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from bpipeline.model.types import CandidateRanking, EndpointInventory
-from bpipeline.policy.load import load_program
-from bpipeline.util.io import read_json
+from authz_hunter.model.types import CandidateRanking, EndpointInventory
+from authz_hunter.policy.load import load_program
+from authz_hunter.util.io import read_json
 
 _PROMPTS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "prompts"
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 import uuid
 
-from bpipeline.features import build_features
-from bpipeline.ingest import ingest_burp_xml
-from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
-from bpipeline.policy import load_program
-from bpipeline.scoring import score_endpoints
+from authz_hunter.features import build_features
+from authz_hunter.ingest import ingest_burp_xml
+from authz_hunter.model import build_endpoint_inventory, normalize_burp_staging_jsonl
+from authz_hunter.policy import load_program
+from authz_hunter.scoring import score_endpoints
 
 
 def run_burp_pipeline(

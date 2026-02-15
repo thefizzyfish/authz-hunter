@@ -5,11 +5,11 @@ from __future__ import annotations
 import os
 import shutil
 
-from bpipeline.claude import render_analyze_prompt, render_plan_prompt
-from bpipeline.features import build_features
-from bpipeline.ingest import ingest_burp_xml
-from bpipeline.model import build_endpoint_inventory, normalize_burp_staging_jsonl
-from bpipeline.scoring import score_endpoints
+from authz_hunter.claude import render_analyze_prompt, render_plan_prompt
+from authz_hunter.features import build_features
+from authz_hunter.ingest import ingest_burp_xml
+from authz_hunter.model import build_endpoint_inventory, normalize_burp_staging_jsonl
+from authz_hunter.scoring import score_endpoints
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 PROGRAM = os.path.join(os.path.dirname(__file__), os.pardir, "examples", "program.yaml")

@@ -5,9 +5,9 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from bpipeline.claude.emit import render_analyze_prompt, render_plan_prompt
-from bpipeline.diff import diff_runs
-from bpipeline.run import run_burp_pipeline
+from authz_hunter.claude.emit import render_analyze_prompt, render_plan_prompt
+from authz_hunter.diff import diff_runs
+from authz_hunter.run import run_burp_pipeline
 
 
 def _cmd_claude_analyze(args: argparse.Namespace) -> None:

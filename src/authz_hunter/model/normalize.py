@@ -5,15 +5,15 @@ from __future__ import annotations
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-from bpipeline.model.template import infer_path_template
-from bpipeline.model.types import (
+from authz_hunter.model.template import infer_path_template
+from authz_hunter.model.types import (
     BodyType,
     HttpBody,
     NormalizedRequest,
     NormalizedResponse,
     SourceType,
 )
-from bpipeline.util.io import read_jsonl
+from authz_hunter.util.io import read_jsonl
 
 _BODY_SAMPLE_LIMIT = 4096
 

@@ -1,6 +1,6 @@
 """Smoke test: import key classes and instantiate models."""
 
-from bpipeline.model.types import (
+from authz_hunter.model.types import (
     SCHEMA_VERSION,
     BodyType,
     CandidateRanking,

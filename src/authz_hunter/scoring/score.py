@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from bpipeline.model.types import (
+from authz_hunter.model.types import (
     CandidateRanking,
     FeatureSet,
     ScoreComponent,
     ScoredCandidate,
     SeverityHint,
 )
-from bpipeline.util.io import read_json, write_json
+from authz_hunter.util.io import read_json, write_json
 
 _RUBRIC: list[tuple[str, int]] = [
     ("object_reference_present", 30),

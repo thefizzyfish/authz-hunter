@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import os
 
-from bpipeline.model.types import CandidateRanking
-from bpipeline.run import run_burp_pipeline
-from bpipeline.util.io import read_json
+from authz_hunter.model.types import CandidateRanking
+from authz_hunter.run import run_burp_pipeline
+from authz_hunter.util.io import read_json
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 PROGRAM = os.path.join(os.path.dirname(__file__), os.pardir, "examples", "program.yaml")

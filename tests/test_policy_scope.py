@@ -3,7 +3,7 @@
 import os
 import pytest
 
-from bpipeline.policy import load_program, is_in_scope, is_url_in_scope
+from authz_hunter.policy import load_program, is_in_scope, is_url_in_scope
 
 EXAMPLES_DIR = os.path.join(os.path.dirname(__file__), os.pardir, "examples")
 

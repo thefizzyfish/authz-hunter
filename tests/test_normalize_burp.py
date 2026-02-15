@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 import os
 
-from bpipeline.ingest import ingest_burp_xml
-from bpipeline.model import (
+from authz_hunter.ingest import ingest_burp_xml
+from authz_hunter.model import (
     build_endpoint_inventory,
     infer_path_template,
     normalize_burp_staging_jsonl,
 )
-from bpipeline.model.types import NormalizedRequest
+from authz_hunter.model.types import NormalizedRequest
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 ALLOW = ["*.example.com"]

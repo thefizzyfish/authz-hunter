@@ -5,8 +5,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from bpipeline.model.types import CandidateRanking, EndpointInventory, ScoredCandidate
-from bpipeline.util.io import read_json
+from authz_hunter.model.types import CandidateRanking, EndpointInventory, ScoredCandidate
+from authz_hunter.util.io import read_json
 
 
 def _load_run(run_dir: str) -> tuple[EndpointInventory, CandidateRanking]:

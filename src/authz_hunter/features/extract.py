@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from collections import OrderedDict
 
-from bpipeline.model.types import (
+from authz_hunter.model.types import (
     EndpointInventory,
     FeatureSet,
     NormalizedRequest,
     endpoint_key_str,
 )
-from bpipeline.util.io import read_json, read_jsonl, write_json
+from authz_hunter.util.io import read_json, read_jsonl, write_json
 
 _STATE_CHANGING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 

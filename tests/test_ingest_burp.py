@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 
-from bpipeline.ingest import ingest_burp_xml, parse_burp_xml
+from authz_hunter.ingest import ingest_burp_xml, parse_burp_xml
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "burp_sample.xml")
 ALLOW = ["*.example.com"]
